@@ -1,22 +1,22 @@
 # Security
 
-## Datenschutz
+## Privacy
 
-LinkedIn Text Optimizer ist bewusst als lokales Tool konzipiert:
+The LinkedIn Text Optimizer is intentionally designed as a local tool:
 
-- Alle Texte werden über Ollama auf deinem eigenen Rechner verarbeitet.
-- Es gibt keinen externen API-Key, keinen Cloud-Dienst und kein Telemetrie-Backend.
-- Verwende ausschließlich lokale GGUF-Modelle (z. B. `gemma3`, `llama3.2`, `qwen3.5:9b`).
-- Modelle mit Suffix `:cloud` (z. B. `glm-5.2:cloud`) leiten Anfragen an externe Infrastruktur weiter und stehen dem ursprünglichen Datenschutzgedanken entgegen.
+- All text is processed via Ollama on your own machine.
+- There is no external API key, no cloud service, and no telemetry backend.
+- Use only local GGUF models (e.g. `gemma3`, `llama3.2`, `qwen3.5:9b`).
+- Models with the `:cloud` suffix (e.g. `glm-5.2:cloud`) forward requests to external infrastructure and run counter to the original privacy intent.
 
-## Sicherheitslücken melden
+## Reporting a vulnerability
 
-Wenn du ein Sicherheitsproblem findest, öffne bitte ein Issue mit dem Präfix `[Security]`. Für besonders sensible Themen kannst du mich direkt über das GitHub-Profil kontaktieren.
+If you find a security issue, please open an issue with the `[Security]` prefix. For especially sensitive matters, contact me directly via my GitHub profile.
 
-Bitte keinen öffentlichen Exploit oder Proof-of-Concept posten, bevor das Problem behoben ist.
+Please do not post a public exploit or proof of concept before the issue is fixed.
 
-## Verantwortungsvolle Offenlegung
+## Responsible disclosure
 
-- Gib dem Betreuer angemessen Zeit zur Behebung.
-- Halte Details zurück, bis eine korrigierte Version verfügbar ist.
-- Bestätige nach der Veröffentlichung eines Fixes die Lösung.
+- Give the maintainer reasonable time to fix the issue.
+- Withhold details until a corrected version is available.
+- Confirm the fix after a corrected release is published.

@@ -1,22 +1,22 @@
 # Contributing
 
-Danke, dass du dich für das LinkedIn Text Optimizer interessierst!
+Thanks for your interest in the LinkedIn Text Optimizer!
 
-## Wie du mitwirken kannst
+## How to contribute
 
-- Fehler melden oder Verbesserungsvorschläge machen
-- Dokumentation verbessern
-- Code-Beiträge einreichen
+- Report bugs or suggest improvements
+- Improve the documentation
+- Submit code contributions
 
-## Bevor du loslegst
+## Before you start
 
-1. Das Projekt richtet sich an ein vollständig lokales Datenschutz-Setup. Neue Funktionen sollten diesen Grundsatz nicht untergraben.
-2. Pull Requests sollten von einem aktuellen `main`-Branch ausgehen und eine klare Beschreibung des Ziels enthalten.
-3. Für größere Änderungen ist ein kurzes Issue oder ein Draft-PR sinnvoll, um Abstimmung zu vermeiden.
+1. The project targets a fully local, privacy-first setup. New features should not undermine this principle.
+2. Pull requests should branch from an up-to-date `main` and include a clear description of the goal.
+3. For larger changes, a short issue or a draft PR is sensible to avoid duplicated work.
 
 ## Conventional Commits
 
-Commits folgen dem Format `type(scope): subject`, ergänzt um ein passendes Gitmoji, zum Beispiel:
+Commits follow the format `type(scope): subject`, plus a matching Gitmoji, for example:
 
 - `✨ feat(backend): add tone endpoint`
 - `🐛 fix(frontend): disable submit while loading`
@@ -24,7 +24,7 @@ Commits folgen dem Format `type(scope): subject`, ergänzt um ein passendes Gitm
 
 ## Build & Test
 
-Der Docker-Compose-Stack muss vor einem Commit erfolgreich bauen:
+The Docker Compose stack must build successfully before a commit:
 
 ```sh
 docker compose up --build
@@ -32,6 +32,6 @@ docker compose up --build
 
 ## Code Style
 
-- **Go**: Idiomatisch, mit `gofmt` formatiert.
-- **Frontend**: Vanilla JS und statisches HTML, keine zusätzlichen Build-Tools.
-- Keine externen Client-Bibliotheken für Ollama — die API wird über `net/http` direkt angesprochen.
+- **Go**: idiomatic, formatted with `gofmt`.
+- **Frontend**: vanilla JS and static HTML, no additional build tools.
+- No external client libraries for Ollama — the API is accessed directly via `net/http`.

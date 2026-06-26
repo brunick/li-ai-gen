@@ -1,12 +1,12 @@
 # Architecture
 
-## Überblick
+## Overview
 
-Das LinkedIn Text Optimizer ist ein kleiner, containerisierter Stack aus drei Schichten:
+The LinkedIn Text Optimizer is a small, containerized stack of three layers:
 
-- **Frontend**: statisches HTML + Vanilla-JS, ausgeliefert durch nginx.
-- **Backend**: Go-REST-API, spricht direkt mit Ollama.
-- **LLM**: Ollama läuft auf dem Host außerhalb des Docker-Stacks.
+- **Frontend**: static HTML + vanilla-JS, served by nginx.
+- **Backend**: Go REST API, talks directly to Ollama.
+- **LLM**: Ollama runs on the host, outside the Docker stack.
 
 ```
 ┌──────────────┐
@@ -21,34 +21,36 @@ Das LinkedIn Text Optimizer ist ein kleiner, containerisierter Stack aus drei Sc
 
 ## Frontend
 
-- Pfad: `frontend/`
-- Eine einzige statische Seite (`index.html`) mit eingebettetem CSS und JavaScript.
-- Kommuniziert ausschließlich über nginx mit dem Backend — kein CORS erforderlich.
-- Unterstützt zwei Töne: `info` und `highlight`.
-- Buttons zum Kopieren und Leeren der Ausgabe.
+- Path: `frontend/`
+- A single static page (`index.html`) with embedded CSS and JavaScript.
+- Communicates with the backend exclusively through nginx — no CORS required.
+- Supports two tones: `info` and `highlight`.
+- Buttons to copy and clear the output.
+- Lightweight i18n with a language switcher; currently German and English, extensible
+  to additional languages (see `frontend/app.js`).
 
 ## Backend
 
-- Pfad: `backend/`
-- Go-Programm mit zwei Endpunkten:
-  - `GET /healthz` — Liveness-Check.
-  - `POST /api/improve` — Nimmt JSON `{ "text": "...", "tone": "info" }` entgegen und gibt `{ "improved": "...", "model": "..." }` zurück.
-- Spricht Ollama über einfachen `net/http`-Request an `/api/generate`.
-- Baut den Prompt serverseitig zusammen und gibt das Modell an, den Rohtext professioneller zu formulieren.
-- Kein Ollama-SDK, kein externes Framework.
+- Path: `backend/`
+- Go program with two endpoints:
+  - `GET /healthz` — liveness check.
+  - `POST /api/improve` — accepts JSON `{ "text": "...", "tone": "info" }` and returns `{ "improved": "...", "model": "..." }`.
+- Talks to Ollama via a simple `net/http` request to `/api/generate`.
+- Builds the prompt server-side and instructs the model to phrase the raw text more professionally.
+- No Ollama SDK, no external framework.
 
 ## Docker Stack
 
-- `docker-compose.yml` startet zwei Services:
-  - `backend` — baut das Go-Programm.
-  - `frontend` — baut ein nginx-Image mit den statischen Dateien.
-- `extra_hosts: ["host-gateway:host-gateway"]` ermöglicht den Zugriff auf `host.docker.internal` unter Linux.
-- Ollama muss vor dem Start lokal laufen, ansonsten antwortet das Backend mit `502 Bad Gateway`.
+- `docker-compose.yml` starts two services:
+  - `backend` — builds the Go program.
+  - `frontend` — builds an nginx image with the static files.
+- `extra_hosts: ["host-gateway:host-gateway"]` enables access to `host.docker.internal` on Linux.
+- Ollama must be running locally before startup; otherwise the backend responds with `502 Bad Gateway`.
 
-## Datenfluss
+## Data flow
 
-1. Nutzer gibt Rohtext ein und wählt den gewünschten Ton.
-2. JavaScript sendet einen POST-Request an `/api/improve`.
-3. nginx leitet den Request an das Backend weiter.
-4. Backend baut den Prompt und ruft Ollama auf dem Host auf.
-5. Die verbesserte Fassung wird zurück an das Frontend gereicht und angezeigt.
+1. The user enters raw text and selects the desired tone.
+2. JavaScript sends a POST request to `/api/improve`.
+3. nginx forwards the request to the backend.
+4. The backend builds the prompt and calls Ollama on the host.
+5. The improved version is returned to the frontend and displayed.

@@ -1,87 +1,95 @@
 # LinkedIn Text Optimizer
 
-Kleines lokales Tool, das aus einfachem Rohtext eine professionellere, buzzword-bewusste
-Fassung für den Info- bzw. Highlights-Bereich eines LinkedIn-Profils macht. Die Generierung
-erfolgt vollständig lokal über [Ollama](https://ollama.com) — es verlassen keine Daten deinen Rechner.
+A small local tool that turns simple raw text into a more professional, buzzword-aware
+version for the Info or Highlights section of a LinkedIn profile. Generation happens
+entirely locally via [Ollama](https://ollama.com) — no data ever leaves your machine.
 
-![Screenshot der LinkedIn Text Optimizer UI](screenshot.png)
+![Screenshot of the LinkedIn Text Optimizer UI](screenshot.png)
 
-Weitere Dokumentation: [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+Further documentation: [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-## Aufbau
+## Structure
 
-- **backend/** — Go-REST-API (`POST /api/improve`, `GET /healthz`). Spricht Ollama per schlichtem HTTP (`net/http`), ohne Ollama-Client/SDK.
-- **frontend/** — statisches HTML + minimales Vanilla-JS, ausgeliefert über nginx. nginx reverse-proxyt `/api/*` an das Backend (gleicher Origin → kein CORS nötig).
-- **docker-compose.yml** — Stack mit `backend` + `frontend`. Ollama läuft **nicht** im Stack, sondern lokal auf deinem Host.
+- **backend/** — Go REST API (`POST /api/improve`, `GET /healthz`). Talks to Ollama via plain HTTP (`net/http`), without any Ollama client/SDK.
+- **frontend/** — static HTML + minimal vanilla-JS, served through nginx. nginx reverse-proxies `/api/*` to the backend (same origin → no CORS needed).
+- **docker-compose.yml** — stack with `backend` + `frontend`. Ollama runs **not** in the stack, but locally on your host.
 
-## Voraussetzungen
+## Prerequisites
 
 1. Docker + Docker Compose v2
-2. Lokal laufendes Ollama auf dem Host (`http://localhost:11434`), z. B.:
+2. A locally running Ollama on the host (`http://localhost:11434`), e.g.:
    ```sh
    ollama serve
    ollama pull gemma3
    ```
 
-## Konfiguration
+## Configuration
 
-Per ENV-Variablen (Defaults in Klammern):
+Via environment variables (defaults in parentheses):
 
-| Variable            | Default                                  | Bedeutung |
-|---------------------|------------------------------------------|-----------|
-| `OLLAMA_BASE_URL`   | `http://host.docker.internal:11434`      | Adresse deiner lokalen Ollama-Instanz |
-| `OLLAMA_MODEL`      | `gemma3`                                 | Modellname, das Ollama nutzen soll (muss lokal in Ollama vorhanden sein) |
-| `PORT`              | `8080`                                   | Backend-Port (intern) |
+| Variable            | Default                                  | Meaning |
+|---------------------|------------------------------------------|---------|
+| `OLLAMA_BASE_URL`   | `http://host.docker.internal:11434`      | Address of your local Ollama instance |
+| `OLLAMA_MODEL`      | `gemma3`                                 | Model name Ollama should use (must be available locally in Ollama) |
+| `PORT`              | `8080`                                   | Backend port (internal) |
 
-> **Lokal vs. Cloud:** Nutze nur lokal installierte GGUF-Modelle (z. B. `gemma3`, `llama3.2`,
-> `qwen3.5:9b`), damit keine Texte an externe Dienste gehen. Modelle mit Suffix `:cloud`
-> (z. B. `glm-5.2:cloud`) leiten Anfragen an ollama.com weiter — für den Datenschutzgedanken
-> dieses Tools nicht vorgesehen. Verfügbare lokale Modelle anzeigen:
+> **Local vs. cloud:** Use only locally installed GGUF models (e.g. `gemma3`, `llama3.2`,
+> `qwen3.5:9b`) so no text is sent to external services. Models with the `:cloud`
+> suffix (e.g. `glm-5.2:cloud`) forward requests to ollama.com — not intended for the
+> privacy focus of this tool. List available local models:
 > ```sh
 > curl -s http://localhost:11434/api/tags
 > ```
 
-`host.docker.internal` wird im Compose-File über `extra_hosts: host-gateway` aufgelöst (Linux-tauglich).
+`host.docker.internal` is resolved in the Compose file via `extra_hosts: host-gateway` (works on Linux).
 
 ## Start
 
 ```sh
-# Default (lokal Ollama, Modell llama3)
+# Default (local Ollama, model llama3)
 docker compose up --build
 
-# eigenes Modell / andere Ollama-Adresse
+# custom model / different Ollama address
 OLLAMA_MODEL=qwen3.5:9b OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --build
 ```
 
 UI: http://localhost:8090
-API (über das gleiche Frontend-Gateway): http://localhost:8090/api/improve
+API (through the same frontend gateway): http://localhost:8090/api/improve
 
-> Das Backend lauscht nur im internen Docker-Netzwerk (`backend:8080`) und wird
-> von nginx durchgereicht. Für direkten Zugriff auf den Roh-Port füge in
-> `docker-compose.yml` ein Mapping wie `"8082:8080"` beim Backend-Service hinzu.
+> The backend only listens on the internal Docker network (`backend:8080`) and is
+> proxied through by nginx. For direct access to the raw port, add a mapping like
+> `"8082:8080"` to the backend service in `docker-compose.yml`.
 
-## API-Beispiel
+## Internationalization
+
+The frontend UI ships with **German** and **English** and a language switcher in the
+header. The chosen language is persisted in `localStorage`; the default is derived from
+the browser locale (falls back to English). Adding another language only requires
+extending the `translations` object in `frontend/app.js` and registering a new
+`<option>` in `frontend/index.html`.
+
+## API example
 
 ```sh
 curl -s http://localhost:8090/api/improve \
   -H 'Content-Type: application/json' \
-  -d '{"text":"Hab CI/CD Pipeline gebaut, Deployments schneller gemacht.","tone":"info"}'
+  -d '{"text":"Built CI/CD pipeline, made deployments faster.","tone":"info"}'
 ```
 
-Antwort:
+Response:
 ```json
-{"improved":"<polierter Text>","model":"gemma3"}
+{"improved":"<polished text>","model":"gemma3"}
 ```
 
-`tone` ist optional: `"info"` (Default) oder `"highlight"`.
+`tone` is optional: `"info"` (default) or `"highlight"`.
 
-## Hinweise
+## Notes
 
-- Die Ausgabe hält die Sprache des Input-Texts bei (deutsch → deutsch, englisch → englisch).
-- Ist Ollama nicht erreichbar, antwortet das Backend mit `502 Bad Gateway` und einer Klartext-Meldung.
+- The output keeps the language of the input text (German → German, English → English).
+- If Ollama is unreachable, the backend responds with `502 Bad Gateway` and a plain-text message.
 
-## Lizenz & Build
+## License & Build
 
-Dieses Projekt steht unter der [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
 
-Entwickelt mit [Claude Code](https://claude.ai/code) und dem Ollama-Cloud-Modell `glm-5.2:cloud`.
+Built with [Claude Code](https://claude.ai/code) and the Ollama cloud model `glm-5.2:cloud`.

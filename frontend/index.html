@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,6 +34,8 @@
     }
 
     header { margin-bottom: 1.75rem; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    #lang { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
 
     h1 {
       font-size: 1.6rem;
@@ -149,33 +151,41 @@
 <body>
   <div class="container">
     <header>
-      <h1>LinkedIn Text Optimizer</h1>
-      <p>Macht aus einfachem Text eine professionellere, buzzword-bewusste LinkedIn-Fassung — lokal via Ollama.</p>
+      <div class="header-row">
+        <div>
+          <h1>LinkedIn Text Optimizer</h1>
+          <p data-i18n="subtitle">Macht aus einfachem Text eine professionellere, buzzword-bewusste LinkedIn-Fassung — lokal via Ollama.</p>
+        </div>
+        <select id="lang" aria-label="Language" title="Language">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+        </select>
+      </div>
     </header>
 
     <section class="card">
-      <label for="input">Rohtext</label>
-      <textarea id="input" placeholder="Z. B.: Hab neue Pipeline mit Jenkins gebaut, Deployments schneller gemacht."></textarea>
+      <label for="input" data-i18n="labelInput">Rohtext</label>
+      <textarea id="input" data-i18n-placeholder="placeholderInput"></textarea>
       <div class="row">
         <select id="tone" aria-label="Bereich">
-          <option value="info">Info-Bereich</option>
-          <option value="highlight">Highlights</option>
+          <option value="info" data-i18n="toneInfo">Info-Bereich</option>
+          <option value="highlight" data-i18n="toneHighlight">Highlights</option>
         </select>
-        <button id="btn-improve">Optimieren</button>
+        <button id="btn-improve" data-i18n="btnImprove">Optimieren</button>
         <span class="status" id="status"></span>
       </div>
     </section>
 
     <section class="card">
-      <label for="output">Optimierter Text</label>
+      <label for="output" data-i18n="labelOutput">Optimierter Text</label>
       <div class="output" id="output">—</div>
       <div class="actions">
-        <button id="btn-copy">Kopieren</button>
-        <button id="btn-clear">Leeren</button>
+        <button id="btn-copy" data-i18n="btnCopy">Kopieren</button>
+        <button id="btn-clear" data-i18n="btnClear">Leeren</button>
       </div>
     </section>
 
-    <footer>Läuft lokal · Backend spricht Ollama über HTTP · keine Daten verlassen deinen Rechner</footer>
+    <footer data-i18n="footer">Läuft lokal · Backend spricht Ollama über HTTP · keine Daten verlassen deinen Rechner</footer>
   </div>
 
   <script src="app.js"></script>
