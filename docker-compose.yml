@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: linkedin-ai-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080" # direct API access (optional); frontend proxies internally
+    environment:
+      PORT: "8080"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-llama3}"
+    # On Linux, host.docker.internal does not resolve out of the box.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: linkedin-ai-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80" # UI at http://localhost:8081
+    depends_on:
+      backend:
+        condition: service_healthy
