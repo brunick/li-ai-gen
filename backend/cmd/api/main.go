@@ -25,7 +25,7 @@ type config struct {
 func loadConfig() config {
 	port := getenv("PORT", "8080")
 	ollamaURL := strings.TrimRight(getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434"), "/")
-	model := getenv("OLLAMA_MODEL", "llama3")
+	model := getenv("OLLAMA_MODEL", "gemma3")
 
 	return config{
 		port:      port,

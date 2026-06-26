@@ -16,7 +16,7 @@ erfolgt vollständig lokal über [Ollama](https://ollama.com) — es verlassen k
 2. Lokal laufendes Ollama auf dem Host (`http://localhost:11434`), z. B.:
    ```sh
    ollama serve
-   ollama pull llama3
+   ollama pull gemma3
    ```
 
 ## Konfiguration
@@ -26,8 +26,16 @@ Per ENV-Variablen (Defaults in Klammern):
 | Variable            | Default                                  | Bedeutung |
 |---------------------|------------------------------------------|-----------|
 | `OLLAMA_BASE_URL`   | `http://host.docker.internal:11434`      | Adresse deiner lokalen Ollama-Instanz |
-| `OLLAMA_MODEL`      | `llama3`                                 | Modellname, das Ollama nutzen soll |
+| `OLLAMA_MODEL`      | `gemma3`                                 | Modellname, das Ollama nutzen soll (muss lokal in Ollama vorhanden sein) |
 | `PORT`              | `8080`                                   | Backend-Port (intern) |
+
+> **Lokal vs. Cloud:** Nutze nur lokal installierte GGUF-Modelle (z. B. `gemma3`, `llama3.2`,
+> `qwen3.5:9b`), damit keine Texte an externe Dienste gehen. Modelle mit Suffix `:cloud`
+> (z. B. `glm-5.2:cloud`) leiten Anfragen an ollama.com weiter — für den Datenschutzgedanken
+> dieses Tools nicht vorgesehen. Verfügbare lokale Modelle anzeigen:
+> ```sh
+> curl -s http://localhost:11434/api/tags
+> ```
 
 `host.docker.internal` wird im Compose-File über `extra_hosts: host-gateway` aufgelöst (Linux-tauglich).
 
@@ -38,23 +46,27 @@ Per ENV-Variablen (Defaults in Klammern):
 docker compose up --build
 
 # eigenes Modell / andere Ollama-Adresse
-OLLAMA_MODEL=llama3.1 OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --build
+OLLAMA_MODEL=qwen3.5:9b OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --build
 ```
 
-UI: http://localhost:8081
-Direkte API: http://localhost:8080
+UI: http://localhost:8090
+API (über das gleiche Frontend-Gateway): http://localhost:8090/api/improve
+
+> Das Backend lauscht nur im internen Docker-Netzwerk (`backend:8080`) und wird
+> von nginx durchgereicht. Für direkten Zugriff auf den Roh-Port füge in
+> `docker-compose.yml` ein Mapping wie `"8082:8080"` beim Backend-Service hinzu.
 
 ## API-Beispiel
 
 ```sh
-curl -s http://localhost:8080/api/improve \
+curl -s http://localhost:8090/api/improve \
   -H 'Content-Type: application/json' \
   -d '{"text":"Hab CI/CD Pipeline gebaut, Deployments schneller gemacht.","tone":"info"}'
 ```
 
 Antwort:
 ```json
-{"improved":"<polierter Text>","model":"llama3"}
+{"improved":"<polierter Text>","model":"gemma3"}
 ```
 
 `tone` ist optional: `"info"` (Default) oder `"highlight"`.
