@@ -4,6 +4,10 @@ Kleines lokales Tool, das aus einfachem Rohtext eine professionellere, buzzword-
 Fassung für den Info- bzw. Highlights-Bereich eines LinkedIn-Profils macht. Die Generierung
 erfolgt vollständig lokal über [Ollama](https://ollama.com) — es verlassen keine Daten deinen Rechner.
 
+![Screenshot der LinkedIn Text Optimizer UI](screenshot.png)
+
+Weitere Dokumentation: [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
 ## Aufbau
 
 - **backend/** — Go-REST-API (`POST /api/improve`, `GET /healthz`). Spricht Ollama per schlichtem HTTP (`net/http`), ohne Ollama-Client/SDK.
@@ -75,3 +79,9 @@ Antwort:
 
 - Die Ausgabe hält die Sprache des Input-Texts bei (deutsch → deutsch, englisch → englisch).
 - Ist Ollama nicht erreichbar, antwortet das Backend mit `502 Bad Gateway` und einer Klartext-Meldung.
+
+## Lizenz & Build
+
+Dieses Projekt steht unter der [MIT License](LICENSE).
+
+Entwickelt mit [Claude Code](https://claude.ai/code) und dem Ollama-Cloud-Modell `glm-5.2:cloud`.
