@@ -1,0 +1,20 @@
+# Binaries
+/backend/server
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go test/build artifacts
+*.test
+*.out
+vendor/
+
+# Docker
+.env
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
